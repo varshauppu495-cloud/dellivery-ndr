@@ -96,3 +96,31 @@ def test_429_retry_after_is_honoured():
     c = TMSClient("http://x", "k", transport=httpx.MockTransport(handler), sleep=lambda s: None, limiter=lim)
     c.list_ndr()
     assert calls["n"] == 2 and t[0] >= 7  # waited out Retry-After before retrying
+
+
+# ---- regression: real sandbox returns a single record for ?awb= (it has its own "items") ----
+REAL_NDR = {
+    "ndr_id": "NDRFA3A00001", "awb": "DLVFA3A100000", "brand": "Wakefit",
+    "reason_code": "CUSTOMER_NOT_REACHABLE", "attempt_no": 2, "payment_mode": "COD",
+    "cod_amount": 399, "customer": {"name": "K S", "phone": "9167021521", "preferred_language": None},
+    "address": {"line1": "108, Civil Lines", "city": "Mumbai", "pincode": "400013"},
+    "items": [{"sku": "SKU8413", "name": "Kurta", "qty": 1}], "status": "open",
+}
+
+
+def test_get_ndr_by_awb_single_record_with_items_field():
+    import httpx
+    from app.tms import TMSClient
+
+    def handler(req):
+        return httpx.Response(200, json=REAL_NDR)
+
+    c = TMSClient("http://x", "k", transport=httpx.MockTransport(handler), sleep=lambda s: None)
+    got = c.get_ndr_by_awb("DLVFA3A100000")
+    assert got["awb"] == "DLVFA3A100000" and got["reason_code"] == "CUSTOMER_NOT_REACHABLE"
+    assert got["customer"]["name"] == "K S"
+
+
+def test_extract_list_single_record_not_mistaken_for_wrapper():
+    from app.tms import _extract_list
+    assert _extract_list(REAL_NDR) == [REAL_NDR]

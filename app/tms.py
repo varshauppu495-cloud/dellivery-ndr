@@ -105,6 +105,9 @@ def _extract_list(body: Any) -> list[dict]:
     if isinstance(body, list):
         return body
     if isinstance(body, dict):
+        # A single NDR record (has its own "items" = order lines): not a wrapper.
+        if body.get("ndr_id") or (body.get("awb") and body.get("reason_code")):
+            return [body]
         for k in _LIST_KEYS:
             v = body.get(k)
             if isinstance(v, list):
@@ -248,6 +251,8 @@ class TMSClient:
 
     def get_ndr_by_awb(self, awb: str) -> dict | None:
         body = self._request("GET", "/v1/ndr", params={"awb": awb})
+        if isinstance(body, dict) and body.get("awb") and body.get("reason_code"):
+            return body  # real TMS returns the single record itself
         items = _extract_list(body)
         if items:
             return items[0]
