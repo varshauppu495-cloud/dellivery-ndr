@@ -1,0 +1,28 @@
+{
+  "_comment": "Per-brand configuration (G2). Any brand not listed uses 'default'. allowed_actions gates write-backs; languages gates reply languages (others fall back to the first listed); tone is friendly | formal | casual.",
+  "default": {
+    "tone": "friendly",
+    "allowed_actions": ["reattempt", "address_update", "prepaid", "rto"],
+    "languages": ["en", "hinglish", "hi", "ta"]
+  },
+  "Plum": {
+    "tone": "formal",
+    "allowed_actions": ["reattempt", "address_update", "prepaid", "rto"],
+    "languages": ["en", "hinglish", "hi", "ta"]
+  },
+  "Snitch": {
+    "tone": "casual",
+    "allowed_actions": ["reattempt", "address_update", "prepaid", "rto"],
+    "languages": ["en", "hinglish", "hi", "ta"]
+  },
+  "Lenskart Lite": {
+    "tone": "formal",
+    "allowed_actions": ["reattempt", "address_update", "rto"],
+    "languages": ["en", "hinglish", "hi"]
+  },
+  "Bombay Shaving Co": {
+    "tone": "casual",
+    "allowed_actions": ["reattempt", "address_update", "prepaid", "rto"],
+    "languages": ["en", "hinglish", "hi", "ta"]
+  }
+}
